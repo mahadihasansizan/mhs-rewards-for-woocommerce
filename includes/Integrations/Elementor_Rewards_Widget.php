@@ -1,0 +1,103 @@
+<?php
+namespace MHS\Rewards\Integrations;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class Elementor_Rewards_Widget extends \Elementor\Widget_Base {
+    /**
+     * Widget name.
+     *
+     * @return string
+     */
+    public function get_name() {
+        return 'mhs_rewards';
+    }
+
+    /**
+     * Widget title.
+     *
+     * @return string
+     */
+    public function get_title() {
+        return __( 'MHS Rewards', 'mhs-rewards-for-woocommerce' );
+    }
+
+    /**
+     * Widget icon.
+     *
+     * @return string
+     */
+    public function get_icon() {
+        return 'eicon-product-info';
+    }
+
+    /**
+     * Widget categories.
+     *
+     * @return array<int,string>
+     */
+    public function get_categories() {
+        return array( 'woocommerce-elements', 'general' );
+    }
+
+    /**
+     * Register controls.
+     *
+     * @return void
+     */
+    protected function register_controls() {
+        $this->start_controls_section(
+            'content_section',
+            array(
+                'label' => __( 'Rewards view', 'mhs-rewards-for-woocommerce' ),
+                'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
+            )
+        );
+
+        $this->add_control(
+            'view',
+            array(
+                'label'   => __( 'View', 'mhs-rewards-for-woocommerce' ),
+                'type'    => \Elementor\Controls_Manager::SELECT,
+                'default' => 'program',
+                'options' => array(
+                    'program'   => __( 'Public programme page', 'mhs-rewards-for-woocommerce' ),
+                    'dashboard' => __( 'Customer dashboard', 'mhs-rewards-for-woocommerce' ),
+                    'balance'   => __( 'Balance only', 'mhs-rewards-for-woocommerce' ),
+                    'checkout'  => __( 'Checkout reward controls', 'mhs-rewards-for-woocommerce' ),
+                ),
+            )
+        );
+
+        $this->end_controls_section();
+    }
+
+    /**
+     * Render widget.
+     *
+     * @return void
+     */
+    protected function render() {
+        $settings = $this->get_settings_for_display();
+        $view     = isset( $settings['view'] ) ? sanitize_key( $settings['view'] ) : 'program';
+
+        if ( 'dashboard' === $view ) {
+            echo do_shortcode( '[mhs_rewards_dashboard]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            return;
+        }
+
+        if ( 'balance' === $view ) {
+            echo do_shortcode( '[mhs_rewards_balance]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            return;
+        }
+
+        if ( 'checkout' === $view ) {
+            echo do_shortcode( '[mhs_rewards_checkout_controls]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            return;
+        }
+
+        echo do_shortcode( '[mhs_rewards_program]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+}
